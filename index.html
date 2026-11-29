@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Pagina de inicio con navegacion. | Responsable: Dev1 | Historia ClickUp: 2.3.1 | RF01 -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -11,7 +10,25 @@
   <header id="contenedorNavegacion"></header>
   <main class="contenedorPrincipal">
     <h1>Sistema inteligente de analisis de incidentes</h1>
-    <p>Seleccione una opcion del menu.</p>
+    <p class="introduccion">Registre incidentes tecnologicos, consulte soluciones sugeridas por el asistente y analice los indicadores del servicio.</p>
+    <div class="cuadriculaAccesos">
+      <a class="accesoModulo" href="paginas/gestionIncidentes.html">
+        <h2>Incidentes</h2>
+        <p>Registrar un incidente y consultar el listado con filtros.</p>
+      </a>
+      <a class="accesoModulo" href="paginas/asistenteRag.html">
+        <h2>Asistente IA</h2>
+        <p>Solicitar una solucion sugerida con fuentes de la base de conocimiento.</p>
+      </a>
+      <a class="accesoModulo" href="paginas/historialYCalificacion.html">
+        <h2>Historial</h2>
+        <p>Revisar las asistencias recibidas y calificar las respuestas.</p>
+      </a>
+      <a class="accesoModulo" href="paginas/dashboardAnalitico.html">
+        <h2>Dashboard</h2>
+        <p>Ver los indicadores del servicio por periodo y categoria.</p>
+      </a>
+    </div>
   </main>
   <script type="module" src="js/paginas/paginaInicio.js"></script>
 </body>
