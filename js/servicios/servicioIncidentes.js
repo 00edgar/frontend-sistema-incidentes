@@ -1,27 +1,24 @@
-/**
- * Llamadas a la API de incidentes.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.2 | RF01
- */
+import { construirCadenaConsulta, solicitar } from '../clienteApi.js';
+import { extraerLista } from '../utilidades/extractorListas.js';
 
-import { solicitar } from '../clienteApi.js';
+export const FILTROS_PERMITIDOS_INCIDENTES = ['idCategoria', 'prioridad', 'estado', 'fechaDesde', 'fechaHasta', 'pagina', 'tamanoPagina'];
 
 export async function registrarIncidente(datos) {
-  // TODO: POST /incidentes
-  throw new Error('Pendiente de implementar: registrarIncidente');
+  return solicitar('POST', '/incidentes', datos);
 }
 
-export async function listarIncidentes(filtros) {
-  // TODO: GET /incidentes
-  throw new Error('Pendiente de implementar: listarIncidentes');
+export async function listarIncidentes(filtros = {}) {
+  const filtrosPermitidos = Object.fromEntries(
+    Object.entries(filtros).filter(([nombre]) => FILTROS_PERMITIDOS_INCIDENTES.includes(nombre)),
+  );
+  const respuesta = await solicitar('GET', `/incidentes${construirCadenaConsulta(filtrosPermitidos)}`);
+  return extraerLista(respuesta, ['incidentes']);
 }
 
 export async function obtenerIncidente(idIncidente) {
-  // TODO: GET /incidentes/:id
-  throw new Error('Pendiente de implementar: obtenerIncidente');
+  return solicitar('GET', `/incidentes/${encodeURIComponent(idIncidente)}`);
 }
 
 export async function actualizarEstadoIncidente(idIncidente, estado) {
-  // TODO: PATCH /incidentes/:id/estado
-  throw new Error('Pendiente de implementar: actualizarEstadoIncidente');
+  return solicitar('PATCH', `/incidentes/${encodeURIComponent(idIncidente)}/estado`, { estado });
 }
