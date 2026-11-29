@@ -1,11 +1,20 @@
-/**
- * Formatea fechas ISO para mostrarlas al usuario.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.2 | RF01
- *
- * TODO: Implementar formatearFecha(fechaIso).
- */
+const TEXTO_SIN_FECHA = '-';
 
-export function formatearFecha(fechaIso) {
-  throw new Error('Pendiente de implementar: formatearFecha');
+export function formatearFecha(fechaIso, zonaHoraria) {
+  if (!fechaIso) return TEXTO_SIN_FECHA;
+  const fecha = new Date(fechaIso);
+  if (Number.isNaN(fecha.getTime())) return TEXTO_SIN_FECHA;
+
+  const partes = new Intl.DateTimeFormat('es-MX', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: zonaHoraria,
+  }).formatToParts(fecha);
+  const valor = (tipo) => partes.find((parte) => parte.type === tipo).value;
+
+  return `${valor('day')}/${valor('month')}/${valor('year')} ${valor('hour')}:${valor('minute')}`;
 }
