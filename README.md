@@ -19,4 +19,4 @@ js/paginas/              logica de cada pagina
 2. En esta carpeta: `npm run iniciar` y abrir http://localhost:5500 (alternativa: la extension Live Server en el puerto 5500).
 3. Si cambias el puerto del frontend, actualiza `ORIGEN_PERMITIDO_FRONTEND` en el `.env` del backend.
 
-Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convencionesNombres.md` y `docs/flujoGit.md`.
+Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convenciones.md`.
