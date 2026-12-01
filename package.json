@@ -4,6 +4,8 @@
   "private": true,
   "description": "Frontend HTML/CSS/JS del sistema de analisis de incidentes",
   "scripts": {
-    "iniciar": "npx --yes serve -l 5500 ."
-  }
+    "iniciar": "npx --yes serve -l 5500 .",
+    "probar": "node --test \"pruebas/*.test.js\""
+  },
+  "type": "module"
 }
