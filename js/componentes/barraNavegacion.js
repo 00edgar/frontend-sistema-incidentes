@@ -1,19 +1,32 @@
-/**
- * Dibuja el menu superior en el elemento #contenedorNavegacion.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.1 | RF01
- */
+const OPCIONES_NAVEGACION = [
+  { texto: 'Inicio', ruta: 'index.html' },
+  { texto: 'Incidentes', ruta: 'paginas/gestionIncidentes.html' },
+  { texto: 'Asistente inteligente', ruta: 'paginas/asistenteRag.html' },
+  { texto: 'Historial', ruta: 'paginas/historialYCalificacion.html' },
+  { texto: 'Dashboard', ruta: 'paginas/dashboardAnalitico.html' },
+];
+
+function esPaginaActual(rutaOpcion, rutaActual) {
+  const archivoOpcion = rutaOpcion.split('/').pop();
+  const archivoActual = rutaActual.split('/').pop() || 'index.html';
+  return archivoOpcion === archivoActual;
+}
 
 export function dibujarBarraNavegacion() {
   const contenedor = document.getElementById('contenedorNavegacion');
   if (!contenedor) return;
-  const base = location.pathname.includes('/paginas/') ? '../' : '';
-  contenedor.innerHTML = `
-    <nav class="barraNavegacion">
-      <a href="${base}index.html">Inicio</a>
-      <a href="${base}paginas/gestionIncidentes.html">Incidentes</a>
-      <a href="${base}paginas/asistenteRag.html">Asistente inteligente</a>
-      <a href="${base}paginas/historialYCalificacion.html">Historial</a>
-      <a href="${base}paginas/dashboardAnalitico.html">Dashboard</a>
-    </nav>`;
+  const prefijo = location.pathname.includes('/paginas/') ? '../' : '';
+  const navegacion = document.createElement('nav');
+  navegacion.className = 'barraNavegacion';
+  navegacion.setAttribute('aria-label', 'Navegacion principal');
+  for (const opcion of OPCIONES_NAVEGACION) {
+    const enlace = document.createElement('a');
+    enlace.href = `${prefijo}${opcion.ruta}`;
+    enlace.textContent = opcion.texto;
+    if (esPaginaActual(opcion.ruta, location.pathname)) {
+      enlace.setAttribute('aria-current', 'page');
+    }
+    navegacion.append(enlace);
+  }
+  contenedor.replaceChildren(navegacion);
 }
