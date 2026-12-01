@@ -12,6 +12,5 @@ export async function listarUsuarios() {
 }
 
 export async function listarCategorias() {
-  // TODO: GET /categorias
-  throw new Error('Pendiente de implementar: listarCategorias');
+  return solicitar('GET', '/categorias');
 }
