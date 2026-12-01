@@ -6,13 +6,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dashboard analitico</title>
   <link rel="stylesheet" href="../css/estilosGlobales.css" />
+  <link rel="stylesheet" href="../css/estilosDashboard.css" />
 </head>
 <body>
   <header id="contenedorNavegacion"></header>
   <main class="contenedorPrincipal">
     <h1>Dashboard analitico</h1>
-    <section id="filtrosDashboard"><!-- TODO (Dev2, 3.3.1): filtros de fecha, categoria y prioridad --></section>
-    <section id="contenedorGraficos"><!-- un canvas por indicador --></section>
+    <section id="filtrosDashboard" class="barraFiltros" aria-label="Filtros del dashboard">
+      <div class="campoFiltro">
+        <label for="fechaInicio">Fecha inicio</label>
+        <input id="fechaInicio" name="fechaInicio" type="date" />
+      </div>
+      <div class="campoFiltro">
+        <label for="fechaFin">Fecha fin</label>
+        <input id="fechaFin" name="fechaFin" type="date" />
+      </div>
+      <div class="campoFiltro">
+        <label for="categoriaId">Categoria</label>
+        <select id="categoriaId" name="categoriaId">
+          <option value="">Todas las categorias</option>
+        </select>
+      </div>
+      <div class="campoFiltro">
+        <label for="prioridad">Prioridad</label>
+        <select id="prioridad" name="prioridad">
+          <option value="">Todas las prioridades</option>
+          <option value="baja">Baja</option>
+          <option value="media">Media</option>
+          <option value="alta">Alta</option>
+          <option value="critica">Critica</option>
+        </select>
+      </div>
+      <div class="accionesFiltros">
+        <button id="botonAplicarFiltros" type="button" class="botonPrimario">Aplicar filtros</button>
+        <button id="botonLimpiarFiltros" type="button" class="botonSecundario">Limpiar filtros</button>
+      </div>
+    </section>
+
+    <div id="estadoDashboard" class="estadoDashboard" role="status" aria-live="polite">Cargando datos...</div>
+
+    <section id="tarjetasResumen" class="cuadriculaIndicadores" aria-label="Resumen de indicadores">
+      <article class="tarjetaIndicador">
+        <h2>Total de incidentes</h2>
+        <p id="indicadorTotalIncidentes" class="valorIndicador">--</p>
+      </article>
+      <article class="tarjetaIndicador">
+        <h2>Tasa de resolucion</h2>
+        <p id="indicadorTasaResolucion" class="valorIndicador">--</p>
+      </article>
+      <article class="tarjetaIndicador">
+        <h2>Categoria mas recurrente</h2>
+        <p id="indicadorCategoriaRecurrente" class="valorIndicador">--</p>
+      </article>
+      <article class="tarjetaIndicador">
+        <h2>Tiempo promedio destacado</h2>
+        <p id="indicadorTiempoPromedio" class="valorIndicador">--</p>
+      </article>
+    </section>
+
+    <section id="contenedorGraficos" class="cuadriculaGraficos">
+      <article class="contenedorGrafico">
+        <h2>Incidentes por categoria</h2>
+        <canvas id="graficoPorCategoria" aria-label="Distribucion de incidentes por categoria"></canvas>
+      </article>
+      <article class="contenedorGrafico">
+        <h2>Tendencia temporal</h2>
+        <canvas id="graficoTendencia" aria-label="Evolucion diaria y semanal de incidentes"></canvas>
+      </article>
+      <article class="contenedorGrafico">
+        <h2>Tiempo promedio por categoria</h2>
+        <canvas id="graficoTiempoPromedio" aria-label="Tiempo promedio de resolucion por categoria"></canvas>
+      </article>
+      <article class="contenedorGrafico">
+        <h2>Incidentes por prioridad</h2>
+        <canvas id="graficoPorPrioridad" aria-label="Distribucion de incidentes por prioridad"></canvas>
+      </article>
+    </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script type="module" src="../js/paginas/paginaDashboardAnalitico.js"></script>
