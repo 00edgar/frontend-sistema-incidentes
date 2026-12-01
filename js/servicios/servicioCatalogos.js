@@ -7,8 +7,7 @@
 import { solicitar } from '../clienteApi.js';
 
 export async function listarUsuarios() {
-  // TODO: GET /usuarios
-  throw new Error('Pendiente de implementar: listarUsuarios');
+  return solicitar('GET', '/usuarios');
 }
 
 export async function listarCategorias() {
