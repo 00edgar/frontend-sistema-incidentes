@@ -1,37 +1,65 @@
-/**
- * Cliente HTTP unico del frontend: envuelve fetch, convierte errores del backend en mensajes legibles.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.1 | RF01
- */
+import { URL_BASE_API, TIEMPO_LIMITE_MILISEGUNDOS } from './configuracionApi.js';
 
-import { URL_BASE_API } from './configuracionApi.js';
+export class ErrorApi extends Error {
+  constructor(mensaje, { estado = 0, codigo = null, detalles = [] } = {}) {
+    super(mensaje);
+    this.name = 'ErrorApi';
+    this.estado = estado;
+    this.codigo = codigo;
+    this.detalles = detalles;
+  }
+}
 
-export async function solicitar(metodo, ruta, cuerpo) {
+async function leerCuerpoJson(respuesta) {
+  const texto = await respuesta.text();
+  if (!texto) {
+    return null;
+  }
+  try {
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
+}
+
+function crearErrorDeRespuesta(respuesta, cuerpo) {
+  const errorDelBackend = cuerpo?.error ?? {};
+  const detalles = Array.isArray(errorDelBackend.detalles) ? errorDelBackend.detalles : [];
+  return new ErrorApi(errorDelBackend.mensaje ?? cuerpo?.mensaje ?? `El servidor respondio ${respuesta.status}`, {
+    estado: respuesta.status,
+    codigo: errorDelBackend.codigo ?? null,
+    detalles,
+  });
+}
+
+export async function solicitar(
+  metodo,
+  ruta,
+  cuerpo,
+  { solicitarHttp = fetch, urlBase = URL_BASE_API, tiempoLimite = TIEMPO_LIMITE_MILISEGUNDOS } = {},
+) {
   const opciones = {
     method: metodo,
-    headers: {
-      'Accept': 'application/json'
-    }
+    headers: { accept: 'application/json' },
+    signal: AbortSignal.timeout(tiempoLimite),
   };
-
   if (cuerpo !== undefined) {
-    opciones.headers['Content-Type'] = 'application/json';
+    opciones.headers['content-type'] = 'application/json';
     opciones.body = JSON.stringify(cuerpo);
   }
-
-  const respuesta = await fetch(`${URL_BASE_API}${ruta}`, opciones);
-
-  if (!respuesta.ok) {
-    let mensaje = `El servidor respondio con el estado ${respuesta.status}`;
-    try {
-      const contenido = await respuesta.json();
-      mensaje = contenido?.error?.mensaje || contenido?.mensaje || mensaje;
-    } catch (error) {
-      // Se conserva el mensaje basado en el estado HTTP.
-    }
-    throw new Error(mensaje);
+  let respuesta;
+  try {
+    respuesta = await solicitarHttp(`${urlBase}${ruta}`, opciones);
+  } catch (error) {
+    const mensaje =
+      error?.name === 'TimeoutError'
+        ? 'El servidor tardo demasiado en responder'
+        : 'No se pudo conectar con el servidor';
+    throw new ErrorApi(mensaje);
   }
-
-  if (respuesta.status === 204) return null;
-  return respuesta.json();
+  const cuerpoRespuesta = await leerCuerpoJson(respuesta);
+  if (!respuesta.ok) {
+    throw crearErrorDeRespuesta(respuesta, cuerpoRespuesta);
+  }
+  return cuerpoRespuesta;
 }

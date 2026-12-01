@@ -1,15 +1,9 @@
-/**
- * Llamadas a la API de usuarios y categorias.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.2 | RF01
- */
-
 import { solicitar } from '../clienteApi.js';
 
-export async function listarUsuarios() {
-  return solicitar('GET', '/usuarios');
+export function listarUsuarios(opciones) {
+  return solicitar('GET', '/usuarios', undefined, opciones);
 }
 
-export async function listarCategorias() {
-  return solicitar('GET', '/categorias');
+export function listarCategorias(opciones) {
+  return solicitar('GET', '/categorias', undefined, opciones);
 }

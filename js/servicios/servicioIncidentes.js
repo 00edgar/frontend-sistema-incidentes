@@ -1,27 +1,31 @@
-/**
- * Llamadas a la API de incidentes.
- *
- * Responsable: Dev1 | Historia ClickUp: 2.3.2 | RF01
- */
-
 import { solicitar } from '../clienteApi.js';
 
-export async function registrarIncidente(datos) {
-  // TODO: POST /incidentes
-  throw new Error('Pendiente de implementar: registrarIncidente');
+const FILTROS_PERMITIDOS = ['idCategoria', 'prioridad', 'estado', 'fechaDesde', 'fechaHasta'];
+
+export function construirRutaListado(filtros = {}) {
+  const parametros = new URLSearchParams();
+  for (const nombre of FILTROS_PERMITIDOS) {
+    const valor = filtros[nombre];
+    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
+      parametros.set(nombre, String(valor).trim());
+    }
+  }
+  const consulta = parametros.toString();
+  return consulta ? `/incidentes?${consulta}` : '/incidentes';
 }
 
-export async function listarIncidentes(filtros) {
-  // TODO: GET /incidentes
-  throw new Error('Pendiente de implementar: listarIncidentes');
+export function registrarIncidente(datos, opciones) {
+  return solicitar('POST', '/incidentes', datos, opciones);
 }
 
-export async function obtenerIncidente(idIncidente) {
-  // TODO: GET /incidentes/:id
-  throw new Error('Pendiente de implementar: obtenerIncidente');
+export function listarIncidentes(filtros, opciones) {
+  return solicitar('GET', construirRutaListado(filtros), undefined, opciones);
 }
 
-export async function actualizarEstadoIncidente(idIncidente, estado) {
-  // TODO: PATCH /incidentes/:id/estado
-  throw new Error('Pendiente de implementar: actualizarEstadoIncidente');
+export function obtenerIncidente(idIncidente, opciones) {
+  return solicitar('GET', `/incidentes/${encodeURIComponent(idIncidente)}`, undefined, opciones);
+}
+
+export function actualizarEstadoIncidente(idIncidente, estado, opciones) {
+  return solicitar('PATCH', `/incidentes/${encodeURIComponent(idIncidente)}/estado`, { estado }, opciones);
 }
