@@ -58,3 +58,5 @@ tr:last-child td { border-bottom: 0; }
   h1 { font-size: 1.35rem; }
   .accionesFormulario button { flex: 1 1 100%; }
 }
+.listaPasos, .listaFuentes { margin: 0.25rem 0 1rem; padding-left: 1.5rem; }
+.solucionSugerida { margin: 0 0 1rem; }
