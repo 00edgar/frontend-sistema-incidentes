@@ -26,4 +26,4 @@ Contrato que consume la pagina de incidentes (`js/configuracionApi.js` define la
 | `GET /incidentes` | Filtros opcionales: `idCategoria`, `prioridad`, `estado`, `fechaDesde`, `fechaHasta` (AAAA-MM-DD) |
 | `POST /incidentes` | `titulo`, `descripcion`, `idCategoria`, `prioridad`, `idUsuarioResponsable`; responde el incidente con su `id` |
 
-Los errores del backend se muestran con `error.mensaje` y `error.detalles`. Normas en `docs/convencionesNombres.md` y `docs/flujoGit.md`.
+Los errores del backend se muestran con `error.mensaje` y `error.detalles`. Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convenciones.md`.

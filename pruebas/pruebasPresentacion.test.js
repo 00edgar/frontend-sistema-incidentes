@@ -10,6 +10,11 @@ test('formatearFecha muestra dia, mes, anio y hora en la zona indicada', () => {
   assert.equal(formatearFecha('2026-11-27T18:10:00.000Z', 'America/Mexico_City'), '27/11/26, 12:10');
 });
 
+test('formatearFecha muestra solo dia, mes y anio cuando la fecha no trae hora', () => {
+  assert.match(formatearFecha('2026-11-05'), /^05 nov\.? 2026$/);
+  assert.equal(formatearFecha('2026-13-45'), '-');
+});
+
 test('formatearFecha devuelve un guion con valores vacios o invalidos', () => {
   assert.equal(formatearFecha(undefined), '-');
   assert.equal(formatearFecha(null), '-');

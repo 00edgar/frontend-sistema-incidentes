@@ -25,7 +25,7 @@ async function leerCuerpoJson(respuesta) {
 function crearErrorDeRespuesta(respuesta, cuerpo) {
   const errorDelBackend = cuerpo?.error ?? {};
   const detalles = Array.isArray(errorDelBackend.detalles) ? errorDelBackend.detalles : [];
-  return new ErrorApi(errorDelBackend.mensaje ?? `El servidor respondio ${respuesta.status}`, {
+  return new ErrorApi(errorDelBackend.mensaje ?? cuerpo?.mensaje ?? `El servidor respondio ${respuesta.status}`, {
     estado: respuesta.status,
     codigo: errorDelBackend.codigo ?? null,
     detalles,

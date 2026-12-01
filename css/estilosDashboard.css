@@ -1,2 +1,48 @@
 /* Responsable: Dev2 | Historia ClickUp: 3.3.1 | RF07 | Estilos del dashboard y los graficos */
-/* TODO: cuadricula de graficos y filtros */
+.barraFiltros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid #d8e0ea;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+.campoFiltro { display: flex; flex-direction: column; gap: 0.35rem; }
+.campoFiltro label { font-weight: 700; }
+.campoFiltro input,
+.campoFiltro select { min-height: 2.5rem; border: 1px solid #bcc7d4; border-radius: 0.4rem; background: #fff; }
+.accionesFiltros { display: flex; gap: 0.5rem; }
+.botonPrimario,
+.botonSecundario { min-height: 2.5rem; border-radius: 0.4rem; cursor: pointer; padding: 0.5rem 0.75rem; }
+.botonPrimario { border: 1px solid var(--colorPrimario); background: var(--colorPrimario); color: #fff; }
+.botonSecundario { border: 1px solid #bcc7d4; background: #fff; color: var(--colorTexto); }
+.estadoDashboard { min-height: 1.5rem; margin: 0.5rem 0 1rem; }
+.estadoDashboard.cargando { color: var(--colorPrimario); }
+.estadoDashboard.error { color: var(--colorError); }
+.estadoDashboard.vacio { color: #5d6b7a; }
+.cuadriculaIndicadores {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.tarjetaIndicador { padding: 1rem; border-radius: 0.75rem; background: #fff; border: 1px solid #d8e0ea; }
+.tarjetaIndicador h2 { min-height: 2.5rem; margin: 0 0 0.5rem; font-size: 1rem; }
+.valorIndicador { margin: 0; color: var(--colorPrimario); font-size: 1.7rem; font-weight: 800; }
+.cuadriculaGraficos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.contenedorGrafico { min-height: 320px; padding: 1rem; border: 1px solid #d8e0ea; border-radius: 0.75rem; background: #fff; }
+.contenedorGrafico h2 { margin-top: 0; font-size: 1.1rem; }
+.contenedorGrafico canvas { max-height: 280px; }
+@media (max-width: 900px) {
+  .barraFiltros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cuadriculaIndicadores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cuadriculaGraficos { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .barraFiltros,
+  .cuadriculaIndicadores { grid-template-columns: 1fr; }
+  .accionesFiltros { flex-direction: column; }
+}
