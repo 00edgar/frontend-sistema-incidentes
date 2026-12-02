@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Pantalla de consulta al asistente RAG de un incidente. | Responsable: Dev1 | Historia ClickUp: 3.1.1 | RF05 -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -11,14 +10,29 @@
   <header id="contenedorNavegacion"></header>
   <main class="contenedorPrincipal">
     <h1>Asistente inteligente</h1>
-    <section>
-      <form id="formularioConsultaAsistente">
-        <!-- TODO (Dev1, 3.1.1): selector de incidente y campo de pregunta/descripcion -->
-        <button type="submit">Consultar</button>
+    <section class="tarjeta" aria-labelledby="tituloConsulta">
+      <h2 id="tituloConsulta">Consultar al asistente</h2>
+      <form id="formularioConsultaAsistente" novalidate>
+        <div class="rejillaFormulario">
+          <div class="campo campoAncho">
+            <label for="campoIncidente">Incidente</label>
+            <select id="campoIncidente" name="idIncidente"><option value="">Seleccione un incidente</option></select>
+            <span id="errorCampoIncidente" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoAncho">
+            <label for="campoPregunta">Pregunta</label>
+            <textarea id="campoPregunta" name="pregunta" maxlength="2000"></textarea>
+            <span id="errorCampoPregunta" class="errorCampo" role="alert"></span>
+          </div>
+        </div>
+        <div class="accionesFormulario">
+          <button id="botonConsultar" type="submit">Consultar</button>
+          <a id="enlaceHistorial" href="historialYCalificacion.html" hidden>Ver historial y calificar</a>
+        </div>
+        <div id="contenedorEstadoConsulta" class="mensajeEstado" role="status" aria-live="polite"></div>
       </form>
-      <div id="contenedorEstadoConsulta"></div>
-      <div id="contenedorRespuestaAsistente"><!-- solucion sugerida, pasos, fuentes y similitudes --></div>
     </section>
+    <section class="tarjeta" id="contenedorRespuestaAsistente" aria-live="polite"></section>
   </main>
   <script type="module" src="../js/paginas/paginaAsistenteRag.js"></script>
 </body>
