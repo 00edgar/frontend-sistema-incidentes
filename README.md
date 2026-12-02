@@ -17,15 +17,13 @@ js/paginas/              logica de cada pagina
 ## Puesta en marcha
 Requiere Node.js 20 o superior y el backend corriendo (por defecto en http://localhost:3000).
 
-1. Crea un archivo `.env` en esta carpeta (no se sube a git) con la clave del backend:
-   ```
-   API_KEY=la-misma-API_KEY-del-backend
-   URL_BACKEND=http://localhost:3000
-   PUERTO_FRONTEND=5500
-   ```
+1. Copia `.env.example` como `.env` (no se sube a git) y escribe la `API_KEY` del backend.
 2. Ejecuta `npm run iniciar` y abre http://localhost:5500.
+3. Pruebas: `npm run probar`.
 
 `servidorDesarrollo.js` sirve los archivos y reenvia todo `/api/...` al backend agregando el encabezado `x-api-key`. Asi el navegador habla con su mismo origen (sin CORS) y la clave nunca llega al codigo del navegador. Sin `API_KEY`, las consultas funcionan y los registros responden 401.
+
+En el entorno local con Docker (`sistema-incidentes/docker-compose.yml`) este frontend corre en http://localhost:5500 con `URL_BACKEND=http://backend:3000`.
 
 ## Contrato con el backend
 `js/configuracionApi.js` apunta a `/api/v1`. `js/adaptadorBackend.js` traduce entre los nombres del frontend y los del backend; las paginas y componentes solo ven los del frontend.
@@ -35,16 +33,28 @@ Requiere Node.js 20 o superior y el backend corriendo (por defecto en http://loc
 | `idCategoria`, `idUsuarioResponsable`, `fechaCreacion`, `fechaResolucion` | `categoria_id`, `usuario_id`, `fecha_creacion`, `fecha_resolucion` |
 | Estados `Abierto`, `En progreso`, `Resuelto`, `Cerrado` | `ABIERTO`, `EN_PROGRESO`, `RESUELTO`, `CERRADO` |
 | Prioridades `Baja`, `Media`, `Alta`, `Critica` | `BAJA`, `MEDIA`, `ALTA`, `CRITICA` |
-| Filtros `idCategoria`, `prioridad`, `estado`, `fechaDesde`, `fechaHasta` | `categoria_id`, `prioridad`, `estado`, `desde`, `hasta` (+ `limit=100`) |
+| Filtros `idCategoria`, `prioridad`, `estado`, `fechaDesde`, `fechaHasta` | `categoria_id`, `prioridad`, `estado`, `desde`, `hasta` (+ `page`, `limit=100`) |
+| Consulta `fecha`, estados `Pendiente`, `Respondida`, `Sin resultados`, `Error` | `fecha_consulta`, `PENDIENTE`, `RESPONDIDA`, `SIN_RESULTADOS`, `ERROR` |
+| Articulo `estado` `Activo`/`Inactivo`, `verificado` booleano | `ACTIVO`/`INACTIVO`, `verificado` |
 
-| Metodo y ruta | Uso |
-|---|---|
-| `GET /categorias`, `GET /usuarios` | Listas del formulario y de los filtros (`id`, `nombre`) |
-| `GET /incidentes` | Listado con filtros; el backend responde `{ data, pagination }` |
-| `POST /incidentes` | Registro; responde `{ data }` con el incidente creado |
+| Metodo y ruta | Pagina | Uso |
+|---|---|---|
+| `GET /categorias`, `GET /usuarios` | Incidentes, Dashboard | Listas del formulario y de los filtros |
+| `GET /incidentes` | Incidentes, Asistente, Historial, Dashboard | Listado con filtros; se recorren todas las paginas (`pagination.total_pages`) |
+| `POST /incidentes` | Incidentes | Registro |
+| `PATCH /incidentes/:id/estado` | Incidentes | Columna "Cambiar estado" de la tabla |
+| `POST /incidentes/:id/consultas-ia` | Asistente | Registra la pregunta (queda `Pendiente`); la pagina consulta el historial durante 30 s para mostrar la respuesta si llega |
+| `GET /incidentes/:id/consultas-ia` | Historial, Asistente | Consultas con sus respuestas y calificaciones |
+| `POST /consultas-ia/:id/calificaciones` | Historial | Cuerpo `{ respuesta_id, puntuacion, comentario? }` |
+| `GET /articulos`, `POST /articulos`, `PUT /articulos/:id`, `PATCH /articulos/:id/estado` | Base de conocimiento | Listado con filtros, alta, edicion, activacion y verificacion |
 
 Los errores del backend llegan como `{ error, detalles }` y se muestran con una linea por detalle.
 
-Pendiente en el backend: indicadores del dashboard (`/indicadores/...`) y el asistente (`/incidentes/:id/asistencias`). El historial y la calificacion ya existen como `GET /incidentes/:id/consultas-ia` y `POST /consultas-ia/:id/calificaciones`.
+### Indicadores del dashboard
+El backend no tiene endpoints `/indicadores`. `js/servicios/servicioIndicadores.js` descarga los incidentes con los filtros del dashboard (`GET /incidentes`) y `js/utilidades/calculadoraIndicadores.js` calcula los siete indicadores: total, por categoria, tendencia diaria o semanal (dias UTC, semanas desde el lunes), tasa de resolucion (`Resuelto` + `Cerrado`), tiempo promedio de resolucion por categoria, categoria mas recurrente y distribucion por prioridad.
+
+### Limitaciones del backend actual
+- Las respuestas del asistente las escribe el flujo externo de n8n; mientras ese flujo no exista, las consultas quedan en `Pendiente`.
+- El backend no expone las fuentes (`fuente_respuesta`) de cada respuesta, por eso no se muestran.
 
 Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convenciones.md`.
