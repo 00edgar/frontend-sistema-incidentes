@@ -23,6 +23,12 @@ async function leerCuerpoJson(respuesta) {
 }
 
 function crearErrorDeRespuesta(respuesta, cuerpo) {
+  if (typeof cuerpo?.error === 'string') {
+    return new ErrorApi(cuerpo.error, {
+      estado: respuesta.status,
+      detalles: Array.isArray(cuerpo.detalles) ? cuerpo.detalles : [],
+    });
+  }
   const errorDelBackend = cuerpo?.error ?? {};
   const detalles = Array.isArray(errorDelBackend.detalles) ? errorDelBackend.detalles : [];
   return new ErrorApi(errorDelBackend.mensaje ?? cuerpo?.mensaje ?? `El servidor respondio ${respuesta.status}`, {

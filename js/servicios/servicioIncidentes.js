@@ -1,31 +1,40 @@
 import { solicitar } from '../clienteApi.js';
+import {
+  estadoHaciaBackend,
+  filtrosHaciaBackend,
+  incidenteDesdeBackend,
+  incidenteHaciaBackend,
+} from '../adaptadorBackend.js';
 
-const FILTROS_PERMITIDOS = ['idCategoria', 'prioridad', 'estado', 'fechaDesde', 'fechaHasta'];
+export const LIMITE_LISTADO = 100;
 
 export function construirRutaListado(filtros = {}) {
-  const parametros = new URLSearchParams();
-  for (const nombre of FILTROS_PERMITIDOS) {
-    const valor = filtros[nombre];
-    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
-      parametros.set(nombre, String(valor).trim());
-    }
-  }
-  const consulta = parametros.toString();
-  return consulta ? `/incidentes?${consulta}` : '/incidentes';
+  const parametros = new URLSearchParams(filtrosHaciaBackend(filtros));
+  parametros.set('limit', String(LIMITE_LISTADO));
+  return `/incidentes?${parametros.toString()}`;
 }
 
-export function registrarIncidente(datos, opciones) {
-  return solicitar('POST', '/incidentes', datos, opciones);
+export async function registrarIncidente(datos, opciones) {
+  const respuesta = await solicitar('POST', '/incidentes', incidenteHaciaBackend(datos), opciones);
+  return incidenteDesdeBackend(respuesta.data);
 }
 
-export function listarIncidentes(filtros, opciones) {
-  return solicitar('GET', construirRutaListado(filtros), undefined, opciones);
+export async function listarIncidentes(filtros, opciones) {
+  const respuesta = await solicitar('GET', construirRutaListado(filtros), undefined, opciones);
+  return respuesta.data.map(incidenteDesdeBackend);
 }
 
-export function obtenerIncidente(idIncidente, opciones) {
-  return solicitar('GET', `/incidentes/${encodeURIComponent(idIncidente)}`, undefined, opciones);
+export async function obtenerIncidente(idIncidente, opciones) {
+  const respuesta = await solicitar('GET', `/incidentes/${encodeURIComponent(idIncidente)}`, undefined, opciones);
+  return incidenteDesdeBackend(respuesta.data);
 }
 
-export function actualizarEstadoIncidente(idIncidente, estado, opciones) {
-  return solicitar('PATCH', `/incidentes/${encodeURIComponent(idIncidente)}/estado`, { estado }, opciones);
+export async function actualizarEstadoIncidente(idIncidente, estado, opciones) {
+  const respuesta = await solicitar(
+    'PATCH',
+    `/incidentes/${encodeURIComponent(idIncidente)}/estado`,
+    { estado: estadoHaciaBackend(estado) },
+    opciones,
+  );
+  return incidenteDesdeBackend(respuesta.data);
 }

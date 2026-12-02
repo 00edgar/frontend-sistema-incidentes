@@ -42,7 +42,7 @@ export function limpiarFormulario() {
 export function describirErrorDeApi(error, introduccion) {
   const lineas = [`${introduccion}: ${error.message}`];
   for (const detalle of error.detalles ?? []) {
-    lineas.push(`${detalle.campo}: ${detalle.mensaje}`);
+    lineas.push(typeof detalle === 'string' ? detalle : `${detalle.campo}: ${detalle.mensaje}`);
   }
   return lineas.join('\n');
 }
