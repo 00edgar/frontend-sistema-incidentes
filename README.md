@@ -15,15 +15,36 @@ js/paginas/              logica de cada pagina
 ```
 
 ## Puesta en marcha
-1. Arrancar el backend (http://localhost:3000).
-2. En esta carpeta: `npm run iniciar` y abrir http://localhost:5500 (alternativa: la extension Live Server en el puerto 5500).
-3. Si cambias el puerto del frontend, actualiza `ORIGEN_PERMITIDO_FRONTEND` en el `.env` del backend.
+Requiere Node.js 20 o superior y el backend corriendo (por defecto en http://localhost:3000).
 
-Contrato que consume la pagina de incidentes (`js/configuracionApi.js` define la direccion base):
+1. Crea un archivo `.env` en esta carpeta (no se sube a git) con la clave del backend:
+   ```
+   API_KEY=la-misma-API_KEY-del-backend
+   URL_BACKEND=http://localhost:3000
+   PUERTO_FRONTEND=5500
+   ```
+2. Ejecuta `npm run iniciar` y abre http://localhost:5500.
+
+`servidorDesarrollo.js` sirve los archivos y reenvia todo `/api/...` al backend agregando el encabezado `x-api-key`. Asi el navegador habla con su mismo origen (sin CORS) y la clave nunca llega al codigo del navegador. Sin `API_KEY`, las consultas funcionan y los registros responden 401.
+
+## Contrato con el backend
+`js/configuracionApi.js` apunta a `/api/v1`. `js/adaptadorBackend.js` traduce entre los nombres del frontend y los del backend; las paginas y componentes solo ven los del frontend.
+
+| Frontend | Backend |
+|---|---|
+| `idCategoria`, `idUsuarioResponsable`, `fechaCreacion`, `fechaResolucion` | `categoria_id`, `usuario_id`, `fecha_creacion`, `fecha_resolucion` |
+| Estados `Abierto`, `En progreso`, `Resuelto`, `Cerrado` | `ABIERTO`, `EN_PROGRESO`, `RESUELTO`, `CERRADO` |
+| Prioridades `Baja`, `Media`, `Alta`, `Critica` | `BAJA`, `MEDIA`, `ALTA`, `CRITICA` |
+| Filtros `idCategoria`, `prioridad`, `estado`, `fechaDesde`, `fechaHasta` | `categoria_id`, `prioridad`, `estado`, `desde`, `hasta` (+ `limit=100`) |
+
 | Metodo y ruta | Uso |
 |---|---|
 | `GET /categorias`, `GET /usuarios` | Listas del formulario y de los filtros (`id`, `nombre`) |
-| `GET /incidentes` | Filtros opcionales: `idCategoria`, `prioridad`, `estado`, `fechaDesde`, `fechaHasta` (AAAA-MM-DD) |
-| `POST /incidentes` | `titulo`, `descripcion`, `idCategoria`, `prioridad`, `idUsuarioResponsable`; responde el incidente con su `id` |
+| `GET /incidentes` | Listado con filtros; el backend responde `{ data, pagination }` |
+| `POST /incidentes` | Registro; responde `{ data }` con el incidente creado |
 
-Los errores del backend se muestran con `error.mensaje` y `error.detalles`. Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convenciones.md`.
+Los errores del backend llegan como `{ error, detalles }` y se muestran con una linea por detalle.
+
+Pendiente en el backend: indicadores del dashboard (`/indicadores/...`) y el asistente (`/incidentes/:id/asistencias`). El historial y la calificacion ya existen como `GET /incidentes/:id/consultas-ia` y `POST /consultas-ia/:id/calificaciones`.
+
+Cada archivo indica su responsable y su historia de ClickUp en la cabecera. Normas en `docs/convenciones.md`.
