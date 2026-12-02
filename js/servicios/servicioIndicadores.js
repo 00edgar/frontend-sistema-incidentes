@@ -1,24 +1,21 @@
-/**
- * Llamadas a los endpoints de indicadores.
- *
- * Responsable: Dev2 | Historia ClickUp: 3.3.2 | RF07
- */
+import { calcularIndicadores } from '../utilidades/calculadoraIndicadores.js';
+import { listarCategorias } from './servicioCatalogos.js';
+import { listarIncidentes } from './servicioIncidentes.js';
 
-import { solicitar } from '../clienteApi.js';
+export function filtrosDashboardHaciaListado(filtros = {}) {
+  return {
+    fechaDesde: filtros.fechaInicio,
+    fechaHasta: filtros.fechaFin,
+    idCategoria: filtros.categoriaId,
+    prioridad: filtros.prioridad,
+  };
+}
 
-export async function obtenerIndicador(nombreIndicador, filtros) {
-  const parametros = new URLSearchParams();
-  const filtrosLimpios = filtros || {};
-  const nombresPermitidos = ['fechaInicio', 'fechaFin', 'categoriaId', 'prioridad', 'agrupacion'];
-
-  for (const nombreParametro of nombresPermitidos) {
-    const valor = filtrosLimpios[nombreParametro];
-    if (valor !== undefined && valor !== null && String(valor).trim() !== '') {
-      parametros.append(nombreParametro, String(valor).trim());
-    }
-  }
-
-  const consulta = parametros.toString();
-  const ruta = `/indicadores/${encodeURIComponent(nombreIndicador)}${consulta ? `?${consulta}` : ''}`;
-  return solicitar('GET', ruta);
+export async function obtenerIndicadores(filtros = {}, opciones) {
+  const [incidentes, categorias] = await Promise.all([
+    listarIncidentes(filtrosDashboardHaciaListado(filtros), opciones),
+    listarCategorias(opciones),
+  ]);
+  const nombresCategorias = new Map(categorias.map((categoria) => [categoria.id, categoria.nombre]));
+  return calcularIndicadores(incidentes, nombresCategorias, filtros.agrupacion === 'semana' ? 'semana' : 'dia');
 }
