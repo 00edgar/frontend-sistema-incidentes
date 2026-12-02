@@ -3,6 +3,7 @@ const OPCIONES_NAVEGACION = [
   { texto: 'Incidentes', ruta: 'paginas/gestionIncidentes.html' },
   { texto: 'Asistente inteligente', ruta: 'paginas/asistenteRag.html' },
   { texto: 'Historial', ruta: 'paginas/historialYCalificacion.html' },
+  { texto: 'Base de conocimiento', ruta: 'paginas/baseConocimiento.html' },
   { texto: 'Dashboard', ruta: 'paginas/dashboardAnalitico.html' },
 ];
 
