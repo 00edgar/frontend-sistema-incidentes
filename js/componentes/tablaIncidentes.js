@@ -1,4 +1,5 @@
 import { formatearFecha } from '../utilidades/formateadorFechas.js';
+import { ESTADOS_INCIDENTE } from '../utilidades/validadorIncidente.js';
 
 const COLUMNAS = ['Id', 'Titulo', 'Categoria', 'Prioridad', 'Estado', 'Responsable', 'Creado'];
 
@@ -23,7 +24,31 @@ function crearInsignia(texto, claseAdicional = '') {
   return insignia;
 }
 
-function crearFila(incidente, nombresCategorias, nombresUsuarios) {
+export function crearSelectorEstado(incidente, alCambiarEstado) {
+  const selector = document.createElement('select');
+  selector.setAttribute('aria-label', `Cambiar estado del incidente ${incidente.id}`);
+  for (const estado of ESTADOS_INCIDENTE) {
+    const opcion = document.createElement('option');
+    opcion.value = estado;
+    opcion.textContent = estado;
+    opcion.selected = estado === incidente.estado;
+    selector.append(opcion);
+  }
+  selector.addEventListener('change', async () => {
+    const nuevoEstado = selector.value;
+    selector.disabled = true;
+    try {
+      await alCambiarEstado(incidente, nuevoEstado);
+    } catch {
+      selector.value = incidente.estado;
+    } finally {
+      selector.disabled = false;
+    }
+  });
+  return selector;
+}
+
+function crearFila(incidente, nombresCategorias, nombresUsuarios, alCambiarEstado) {
   const fila = document.createElement('tr');
   fila.append(
     crearCelda(String(incidente.id)),
@@ -34,10 +59,15 @@ function crearFila(incidente, nombresCategorias, nombresUsuarios) {
     crearCelda(nombresUsuarios.get(incidente.idUsuarioResponsable) ?? `Usuario ${incidente.idUsuarioResponsable}`),
     crearCelda(formatearFecha(incidente.fechaCreacion)),
   );
+  if (alCambiarEstado) fila.append(crearCelda(crearSelectorEstado(incidente, alCambiarEstado)));
   return fila;
 }
 
-export function dibujarTablaIncidentes(contenedor, incidentes, { nombresCategorias = new Map(), nombresUsuarios = new Map() } = {}) {
+export function dibujarTablaIncidentes(
+  contenedor,
+  incidentes,
+  { nombresCategorias = new Map(), nombresUsuarios = new Map(), alCambiarEstado = null } = {},
+) {
   if (incidentes.length === 0) {
     const vacio = document.createElement('p');
     vacio.className = 'mensajeVacio';
@@ -50,7 +80,7 @@ export function dibujarTablaIncidentes(contenedor, incidentes, { nombresCategori
   resumen.textContent = describirCantidad(incidentes.length);
 
   const cabecera = document.createElement('tr');
-  for (const titulo of COLUMNAS) {
+  for (const titulo of alCambiarEstado ? [...COLUMNAS, 'Cambiar estado'] : COLUMNAS) {
     const celda = document.createElement('th');
     celda.scope = 'col';
     celda.textContent = titulo;
@@ -59,7 +89,7 @@ export function dibujarTablaIncidentes(contenedor, incidentes, { nombresCategori
   const encabezado = document.createElement('thead');
   encabezado.append(cabecera);
   const cuerpo = document.createElement('tbody');
-  cuerpo.append(...incidentes.map((incidente) => crearFila(incidente, nombresCategorias, nombresUsuarios)));
+  cuerpo.append(...incidentes.map((incidente) => crearFila(incidente, nombresCategorias, nombresUsuarios, alCambiarEstado)));
   const tabla = document.createElement('table');
   tabla.append(encabezado, cuerpo);
   const envoltorio = document.createElement('div');
