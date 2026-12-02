@@ -31,17 +31,10 @@
         <label for="prioridad">Prioridad</label>
         <select id="prioridad" name="prioridad">
           <option value="">Todas las prioridades</option>
-          <option value="Baja">Baja</option>
-          <option value="Media">Media</option>
-          <option value="Alta">Alta</option>
-          <option value="Critica">Critica</option>
-        </select>
-      </div>
-      <div class="campoFiltro">
-        <label for="agrupacionTendencia">Tendencia</label>
-        <select id="agrupacionTendencia" name="agrupacionTendencia">
-          <option value="dia">Diaria</option>
-          <option value="semana">Semanal</option>
+          <option value="BAJA">Baja</option>
+          <option value="MEDIA">Media</option>
+          <option value="ALTA">Alta</option>
+          <option value="CRITICA">Critica</option>
         </select>
       </div>
       <div class="accionesFiltros">
@@ -78,11 +71,11 @@
       </article>
       <article class="contenedorGrafico">
         <h2>Tendencia temporal</h2>
-        <canvas id="graficoTendencia" aria-label="Evolucion diaria y semanal de incidentes"></canvas>
+        <canvas id="graficoTendencia" aria-label="Evolucion diaria de incidentes"></canvas>
       </article>
       <article class="contenedorGrafico">
-        <h2>Tiempo promedio por categoria</h2>
-        <canvas id="graficoTiempoPromedio" aria-label="Tiempo promedio de resolucion por categoria"></canvas>
+        <h2>Tiempo promedio de resolucion</h2>
+        <canvas id="graficoTiempoPromedio" aria-label="Tiempo promedio general de resolucion"></canvas>
       </article>
       <article class="contenedorGrafico">
         <h2>Incidentes por prioridad</h2>

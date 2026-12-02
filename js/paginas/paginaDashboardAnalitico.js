@@ -24,7 +24,6 @@ const selectCategoria = document.getElementById('categoriaId');
 const campoFechaInicio = document.getElementById('fechaInicio');
 const campoFechaFin = document.getElementById('fechaFin');
 const selectPrioridad = document.getElementById('prioridad');
-const selectAgrupacion = document.getElementById('agrupacionTendencia');
 const botonAplicar = document.getElementById('botonAplicarFiltros');
 const botonLimpiar = document.getElementById('botonLimpiarFiltros');
 
@@ -33,8 +32,7 @@ function leerFiltros() {
     fechaInicio: campoFechaInicio.value,
     fechaFin: campoFechaFin.value,
     categoriaId: selectCategoria.value,
-    prioridad: selectPrioridad.value,
-    agrupacion: selectAgrupacion.value
+    prioridad: selectPrioridad.value
   };
 }
 
@@ -64,21 +62,18 @@ async function cargarCategorias() {
 
 function actualizarTiempoDestacado(datosPromedio) {
   const elemento = document.getElementById('indicadorTiempoPromedio');
-  const filas = Array.isArray(datosPromedio) ? datosPromedio : [];
   if (!elemento) return;
-  if (filas.length === 0) {
+  if (!datosPromedio?.total_resueltos || datosPromedio.horas_promedio === null) {
     elemento.textContent = 'Sin datos';
     return;
   }
-  const destacado = filas[0];
-  elemento.textContent = `${destacado.nombre}: ${Number(destacado.promedioHoras || 0)} h`;
+  elemento.textContent = `${Number(datosPromedio.horas_promedio)} h`;
 }
 
 async function cargarIndicadores() {
   mostrarEstado('Cargando datos...', 'cargando');
 
   const filtros = leerFiltros();
-  const filtrosTendencia = { ...filtros };
 
   try {
     const [
@@ -92,9 +87,9 @@ async function cargarIndicadores() {
     ] = await Promise.all([
       obtenerIndicador('total-por-periodo', filtros),
       obtenerIndicador('por-categoria', filtros),
-      obtenerIndicador('tendencia', filtrosTendencia),
+      obtenerIndicador('tendencia', filtros),
       obtenerIndicador('tasa-resolucion', filtros),
-      obtenerIndicador('tiempo-promedio-resolucion', filtros),
+      obtenerIndicador('tiempo-promedio', filtros),
       obtenerIndicador('categoria-mas-recurrente', filtros),
       obtenerIndicador('por-prioridad', filtros)
     ]);
@@ -104,11 +99,11 @@ async function cargarIndicadores() {
     graficoCategoriaMasRecurrente(null, recurrente);
     actualizarTiempoDestacado(promedios);
     graficoPorCategoria('graficoPorCategoria', categorias);
-    graficoTendencia('graficoTendencia', tendencia, filtros.agrupacion);
+    graficoTendencia('graficoTendencia', tendencia);
     graficoTiempoPromedio('graficoTiempoPromedio', promedios);
     graficoPorPrioridad('graficoPorPrioridad', prioridades);
 
-    const totalIncidentes = Number(total?.totalIncidentes || 0);
+    const totalIncidentes = total.reduce((suma, fila) => suma + Number(fila.total), 0);
     if (totalIncidentes === 0) {
       mostrarEstado('No se encontraron datos para los filtros aplicados', 'vacio');
     } else {
@@ -132,7 +127,6 @@ botonLimpiar.addEventListener('click', () => {
   campoFechaFin.value = '';
   selectCategoria.value = '';
   selectPrioridad.value = '';
-  selectAgrupacion.value = 'dia';
   cargarIndicadores();
 });
 

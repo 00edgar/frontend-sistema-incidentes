@@ -8,6 +8,7 @@ import {
   actualizarEstadoIncidente,
 } from '../js/servicios/servicioIncidentes.js';
 import { listarCategorias, listarUsuarios } from '../js/servicios/servicioCatalogos.js';
+import { obtenerIndicador } from '../js/servicios/servicioIndicadores.js';
 
 const FILA_BACKEND = {
   id: 7,
@@ -98,5 +99,24 @@ test('los catalogos devuelven la lista que viene en data', async () => {
   assert.deepEqual(
     llamadas.map(({ url }) => url.replace('http://api.local', '')),
     ['/categorias', '/usuarios'],
+  );
+});
+
+test('los indicadores traducen filtros, consumen data y omiten filtros no admitidos', async () => {
+  const { opciones, llamadas } = crearOpciones({
+    data: [{ periodo: '2026-11', total: 4 }],
+  });
+  const indicador = await obtenerIndicador('total-por-periodo', {
+    fechaInicio: '2026-11-01',
+    fechaFin: '2026-11-30',
+    categoriaId: '3',
+    prioridad: 'ALTA',
+    agrupacion: 'semana',
+  }, opciones);
+
+  assert.deepEqual(indicador, [{ periodo: '2026-11', total: 4 }]);
+  assert.equal(
+    llamadas[0].url.replace('http://api.local', ''),
+    '/indicadores/total-por-periodo?desde=2026-11-01&hasta=2026-11-30&categoria_id=3&prioridad=ALTA',
   );
 });
