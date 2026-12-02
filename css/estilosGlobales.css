@@ -60,3 +60,9 @@ tr:last-child td { border-bottom: 0; }
 }
 .listaPasos, .listaFuentes { margin: 0.25rem 0 1rem; padding-left: 1.5rem; }
 .solucionSugerida { margin: 0 0 1rem; }
+.widgetCalificacion { margin-top: 0.75rem; }
+.widgetCalificacion fieldset { border: 1px solid var(--colorBorde); border-radius: var(--radio); margin: 0 0 0.5rem; }
+.opcionPuntuacion { margin-right: 1rem; }
+.widgetCalificacion textarea { width: 100%; min-height: 3.5rem; margin-bottom: 0.5rem; font: inherit; }
+.textoRespuesta { white-space: pre-line; }
+.calificacionRegistrada { font-weight: 600; color: var(--colorExito); }
