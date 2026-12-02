@@ -77,3 +77,96 @@ export function filtrosHaciaBackend(filtros = {}) {
   }
   return resultado;
 }
+
+const ESTADOS_CONSULTA_DESDE_BACKEND = {
+  PENDIENTE: 'Pendiente',
+  RESPONDIDA: 'Respondida',
+  SIN_RESULTADOS: 'Sin resultados',
+  ERROR: 'Error',
+};
+
+const ESTADOS_ARTICULO_HACIA_BACKEND = {
+  Activo: 'ACTIVO',
+  Inactivo: 'INACTIVO',
+};
+
+const ESTADOS_ARTICULO_DESDE_BACKEND = invertir(ESTADOS_ARTICULO_HACIA_BACKEND);
+
+export function estadoConsultaDesdeBackend(estado) {
+  return ESTADOS_CONSULTA_DESDE_BACKEND[estado] ?? estado;
+}
+
+export function estadoArticuloHaciaBackend(estado) {
+  return ESTADOS_ARTICULO_HACIA_BACKEND[estado] ?? estado;
+}
+
+export function estadoArticuloDesdeBackend(estado) {
+  return ESTADOS_ARTICULO_DESDE_BACKEND[estado] ?? estado;
+}
+
+export function calificacionDesdeBackend(fila) {
+  return {
+    id: fila.id,
+    puntuacion: fila.puntuacion,
+    comentario: fila.comentario ?? '',
+    fecha: fila.creado_en,
+  };
+}
+
+export function respuestaDesdeBackend(fila) {
+  const calificaciones = (fila.calificaciones ?? []).map(calificacionDesdeBackend);
+  return {
+    id: fila.id,
+    respuesta: fila.respuesta,
+    fecha: fila.fecha_respuesta,
+    fuentes: Array.isArray(fila.fuentes) ? fila.fuentes : [],
+    calificaciones,
+    calificacion: calificaciones.at(-1) ?? null,
+  };
+}
+
+export function consultaDesdeBackend(fila) {
+  const respuestas = (fila.respuestas ?? []).map(respuestaDesdeBackend);
+  return {
+    id: fila.id,
+    idIncidente: fila.incidente_id,
+    pregunta: fila.pregunta,
+    fecha: fila.fecha_consulta,
+    estado: estadoConsultaDesdeBackend(fila.estado),
+    respuestas,
+    respuesta: respuestas.at(-1) ?? null,
+  };
+}
+
+export function articuloDesdeBackend(fila) {
+  return {
+    id: fila.id,
+    titulo: fila.titulo,
+    problema: fila.problema,
+    sintomas: fila.sintomas,
+    causa: fila.causa,
+    solucion: fila.solucion,
+    fechaCreacion: fila.fecha_creacion,
+    estado: estadoArticuloDesdeBackend(fila.estado),
+    verificado: Boolean(fila.verificado),
+  };
+}
+
+export function articuloHaciaBackend(datos) {
+  return {
+    titulo: datos.titulo,
+    problema: datos.problema,
+    sintomas: datos.sintomas,
+    causa: datos.causa,
+    solucion: datos.solucion,
+    estado: estadoArticuloHaciaBackend(datos.estado),
+    verificado: Boolean(datos.verificado),
+  };
+}
+
+export function filtrosArticulosHaciaBackend(filtros = {}) {
+  const resultado = {};
+  if (filtros.estado) resultado.estado = estadoArticuloHaciaBackend(filtros.estado);
+  if (filtros.verificado === 'true' || filtros.verificado === 'false') resultado.verificado = filtros.verificado;
+  return resultado;
+}
