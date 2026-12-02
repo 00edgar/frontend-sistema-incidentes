@@ -1,9 +1,11 @@
 import { solicitar } from '../clienteApi.js';
 
-export function listarUsuarios(opciones) {
-  return solicitar('GET', '/usuarios', undefined, opciones);
+export async function listarUsuarios(opciones) {
+  const respuesta = await solicitar('GET', '/usuarios', undefined, opciones);
+  return respuesta.data;
 }
 
-export function listarCategorias(opciones) {
-  return solicitar('GET', '/categorias', undefined, opciones);
+export async function listarCategorias(opciones) {
+  const respuesta = await solicitar('GET', '/categorias', undefined, opciones);
+  return respuesta.data;
 }
