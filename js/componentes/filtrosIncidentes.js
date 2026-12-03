@@ -14,10 +14,10 @@ export function leerFiltros() {
   );
 }
 
-export function mostrarMensajeListado(texto) {
+export function mostrarMensajeListado(texto, esError = true) {
   const mensaje = document.getElementById('mensajeListado');
   mensaje.textContent = texto;
-  mensaje.className = `mensajeEstado ${texto ? 'mensajeError' : ''}`.trim();
+  mensaje.className = `mensajeEstado ${texto ? (esError ? 'mensajeError' : 'mensajeExito') : ''}`.trim();
 }
 
 export function conectarFiltrosIncidentes({ alFiltrar }) {

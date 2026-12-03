@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Base de conocimiento</title>
+  <link rel="stylesheet" href="../css/estilosGlobales.css" />
+</head>
+<body>
+  <header id="contenedorNavegacion"></header>
+  <main class="contenedorPrincipal">
+    <h1>Base de conocimiento</h1>
+    <section class="tarjeta" aria-labelledby="tituloFormularioArticulo">
+      <h2 id="tituloFormularioArticulo">Registrar articulo</h2>
+      <form id="formularioArticulo" novalidate>
+        <input id="campoIdArticulo" type="hidden" />
+        <div class="rejillaFormulario">
+          <div class="campo campoAncho">
+            <label for="campoTituloArticulo">Titulo</label>
+            <input id="campoTituloArticulo" type="text" maxlength="200" autocomplete="off" placeholder="[Redes] Error de timeout al conectar a la VPN" />
+            <span id="error_titulo" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoAncho">
+            <label for="campoProblema">Problema</label>
+            <textarea id="campoProblema"></textarea>
+            <span id="error_problema" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoAncho">
+            <label for="campoSintomas">Sintomas</label>
+            <textarea id="campoSintomas"></textarea>
+            <span id="error_sintomas" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoAncho">
+            <label for="campoCausa">Causa</label>
+            <textarea id="campoCausa"></textarea>
+            <span id="error_causa" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoAncho">
+            <label for="campoSolucion">Solucion</label>
+            <textarea id="campoSolucion"></textarea>
+            <span id="error_solucion" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo">
+            <label for="campoEstadoArticulo">Estado</label>
+            <select id="campoEstadoArticulo"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+            <span id="error_estado" class="errorCampo" role="alert"></span>
+          </div>
+          <div class="campo campoCasilla">
+            <label><input id="campoVerificado" type="checkbox" /> Contenido verificado</label>
+          </div>
+        </div>
+        <div class="accionesFormulario">
+          <button id="botonGuardarArticulo" type="submit">Registrar</button>
+          <button id="botonCancelarEdicion" class="botonSecundario" type="button" hidden>Cancelar edicion</button>
+        </div>
+        <p id="mensajeFormularioArticulo" class="mensajeEstado" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="tarjeta" aria-labelledby="tituloListadoArticulos">
+      <h2 id="tituloListadoArticulos">Articulos</h2>
+      <form id="formularioFiltrosArticulos" novalidate>
+        <div class="rejillaFormulario">
+          <div class="campo">
+            <label for="filtroEstadoArticulo">Estado</label>
+            <select id="filtroEstadoArticulo"><option value="">Todos</option><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select>
+          </div>
+          <div class="campo">
+            <label for="filtroVerificado">Verificacion</label>
+            <select id="filtroVerificado"><option value="">Todos</option><option value="true">Verificados</option><option value="false">Sin verificar</option></select>
+          </div>
+        </div>
+        <div class="accionesFormulario">
+          <button type="submit">Filtrar</button>
+        </div>
+        <p id="mensajeListadoArticulos" class="mensajeEstado" role="status" aria-live="polite"></p>
+      </form>
+      <p class="resumenListado">Solo los articulos activos y verificados se usan como fuente del asistente.</p>
+      <div id="contenedorArticulos"></div>
+    </section>
+  </main>
+  <script type="module" src="../js/paginas/paginaBaseConocimiento.js"></script>
+</body>
+</html>

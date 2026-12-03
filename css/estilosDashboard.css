@@ -1,7 +1,7 @@
 /* Responsable: Dev2 | Historia ClickUp: 3.3.1 | RF07 | Estilos del dashboard y los graficos */
 .barraFiltros {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
   align-items: end;
   gap: 0.75rem;
   margin-bottom: 1rem;

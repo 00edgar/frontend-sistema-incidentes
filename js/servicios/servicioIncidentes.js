@@ -7,9 +7,11 @@ import {
 } from '../adaptadorBackend.js';
 
 export const LIMITE_LISTADO = 100;
+export const PAGINAS_MAXIMAS = 50;
 
-export function construirRutaListado(filtros = {}) {
+export function construirRutaListado(filtros = {}, pagina = 1) {
   const parametros = new URLSearchParams(filtrosHaciaBackend(filtros));
+  if (pagina > 1) parametros.set('page', String(pagina));
   parametros.set('limit', String(LIMITE_LISTADO));
   return `/incidentes?${parametros.toString()}`;
 }
@@ -20,8 +22,16 @@ export async function registrarIncidente(datos, opciones) {
 }
 
 export async function listarIncidentes(filtros, opciones) {
-  const respuesta = await solicitar('GET', construirRutaListado(filtros), undefined, opciones);
-  return respuesta.data.map(incidenteDesdeBackend);
+  const incidentes = [];
+  let pagina = 1;
+  let totalPaginas = 1;
+  do {
+    const respuesta = await solicitar('GET', construirRutaListado(filtros, pagina), undefined, opciones);
+    incidentes.push(...respuesta.data.map(incidenteDesdeBackend));
+    totalPaginas = Number(respuesta.pagination?.total_pages ?? 1);
+    pagina += 1;
+  } while (pagina <= totalPaginas && pagina <= PAGINAS_MAXIMAS);
+  return incidentes;
 }
 
 export async function obtenerIncidente(idIncidente, opciones) {

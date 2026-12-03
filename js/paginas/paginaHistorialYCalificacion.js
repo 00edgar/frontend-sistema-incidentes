@@ -20,14 +20,14 @@ function mostrarMensaje(texto) {
   mensajeHistorial.className = `mensajeEstado ${texto ? 'mensajeError' : ''}`.trim();
 }
 
-function dibujarCalificacion(contenedor, respuesta) {
+function dibujarCalificacion(contenedor, consulta, respuesta) {
   if (respuesta.calificacion) {
     const comentario = respuesta.calificacion.comentario ? `: ${respuesta.calificacion.comentario}` : '';
     contenedor.append(crearElemento('p', `Calificacion ${respuesta.calificacion.puntuacion} de 5${comentario}`, 'calificacionRegistrada'));
     return;
   }
   crearWidgetCalificacion(contenedor, async (puntuacion, comentario) => {
-    await calificarRespuesta(respuesta.id, puntuacion, comentario);
+    await calificarRespuesta(consulta.id, respuesta.id, puntuacion, comentario);
     await cargarHistorial(document.getElementById('campoIncidenteHistorial').value);
   });
 }
@@ -36,16 +36,25 @@ function dibujarConsulta(consulta) {
   const tarjeta = crearElemento('article', undefined, 'tarjeta consultaHistorial');
   const encabezado = crearElemento('h3', `${formatearFecha(consulta.fecha)} - ${consulta.estado}`);
   tarjeta.append(encabezado, crearElemento('p', consulta.pregunta, 'preguntaHistorial'));
-  if (consulta.respuesta) {
-    const lineas = crearElemento('p', consulta.respuesta.respuesta, 'textoRespuesta');
-    const fuentes = crearElemento('ul', undefined, 'listaFuentes');
-    for (const fuente of consulta.respuesta.fuentes) {
-      fuentes.append(crearElemento('li', `${fuente.tituloArticulo} (similitud ${fuente.porcentajeSimilitud} %)`));
+  for (const respuesta of consulta.respuestas) {
+    const bloque = crearElemento('div', undefined, 'bloqueRespuesta');
+    bloque.append(
+      crearElemento('p', `Respuesta del ${formatearFecha(respuesta.fecha)}`, 'fechaRespuesta'),
+      crearElemento('p', respuesta.respuesta, 'textoRespuesta'),
+    );
+    if (respuesta.fuentes.length > 0) {
+      const fuentes = crearElemento('ul', undefined, 'listaFuentes');
+      for (const fuente of respuesta.fuentes) {
+        fuentes.append(crearElemento('li', `${fuente.tituloArticulo ?? fuente.titulo} (similitud ${fuente.porcentajeSimilitud ?? fuente.similitud} %)`));
+      }
+      bloque.append(crearElemento('h4', 'Fuentes'), fuentes);
     }
-    tarjeta.append(lineas, crearElemento('h4', 'Fuentes'), fuentes);
-    dibujarCalificacion(tarjeta, consulta.respuesta);
-  } else {
-    tarjeta.append(crearElemento('p', 'Sin respuesta registrada', 'mensajeVacio'));
+    dibujarCalificacion(bloque, consulta, respuesta);
+    tarjeta.append(bloque);
+  }
+  if (consulta.respuestas.length === 0) {
+    const texto = consulta.estado === 'Pendiente' ? 'Pendiente de respuesta del asistente' : 'Sin respuesta registrada';
+    tarjeta.append(crearElemento('p', texto, 'mensajeVacio'));
   }
   return tarjeta;
 }
