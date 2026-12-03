@@ -23,6 +23,8 @@ Requiere Node.js 20 o superior y el backend corriendo (por defecto en http://loc
 
 `servidorDesarrollo.js` sirve los archivos y reenvia todo `/api/...` al backend agregando el encabezado `x-api-key`. Asi el navegador habla con su mismo origen (sin CORS) y la clave nunca llega al codigo del navegador. Sin `API_KEY`, las consultas funcionan y los registros responden 401.
 
+El backend (desde la version con `/indicadores`) rechaza con 403 "El origen no esta permitido" toda peticion cuyo encabezado `Origin` no este en su variable `CORS_ORIGINS`. Los navegadores envian `Origin` en los registros y cambios (POST, PUT, PATCH), y el servidor de desarrollo lo reenvia tal cual. Por eso el backend debe incluir el origen del frontend, por ejemplo `CORS_ORIGINS=http://localhost:5500,http://127.0.0.1:5500` (los valores de su `.env.example`). Si el frontend se sirve en otro puerto o dominio, agrega ese origen.
+
 En el entorno local con Docker (`sistema-incidentes/docker-compose.yml`) este frontend corre en http://localhost:5500 con `URL_BACKEND=http://backend:3000`.
 
 ## Contrato con el backend
