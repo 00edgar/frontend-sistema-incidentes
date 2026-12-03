@@ -1,6 +1,6 @@
 export const PRIORIDADES_INCIDENTE = ['Baja', 'Media', 'Alta', 'Critica'];
 export const ESTADOS_INCIDENTE = ['Abierto', 'En progreso', 'Resuelto', 'Cerrado'];
-export const LONGITUD_MAXIMA_TITULO = 160;
+export const LONGITUD_MAXIMA_TITULO = 180;
 
 export function validarIncidente(valores) {
   const errores = {};

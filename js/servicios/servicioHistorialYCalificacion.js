@@ -1,17 +1,18 @@
-/**
- * Historial de asistencias y calificaciones.
- *
- * Responsable: Dev3 | Historia ClickUp: 3.2.1 | RF08
- */
-
 import { solicitar } from '../clienteApi.js';
+import { consultaDesdeBackend } from '../adaptadorBackend.js';
 
-export async function obtenerHistorial(idIncidente) {
-  // TODO: GET /incidentes/:id/asistencias
-  throw new Error('Pendiente de implementar: obtenerHistorial');
+export async function obtenerHistorial(idIncidente, opciones) {
+  const respuesta = await solicitar(
+    'GET',
+    `/incidentes/${encodeURIComponent(idIncidente)}/consultas-ia`,
+    undefined,
+    opciones,
+  );
+  return respuesta.data.map(consultaDesdeBackend);
 }
 
-export async function calificarRespuesta(idRespuestaAsistente, puntuacion, comentario) {
-  // TODO: POST /respuestas/:id/calificaciones
-  throw new Error('Pendiente de implementar: calificarRespuesta');
+export function calificarRespuesta(idConsulta, idRespuesta, puntuacion, comentario, opciones) {
+  const cuerpo = { respuesta_id: Number(idRespuesta), puntuacion };
+  if (comentario && comentario.trim() !== '') cuerpo.comentario = comentario.trim();
+  return solicitar('POST', `/consultas-ia/${encodeURIComponent(idConsulta)}/calificaciones`, cuerpo, opciones);
 }

@@ -36,3 +36,11 @@ test('describirErrorDeApi agrega una linea por cada detalle de validacion', () =
   );
   assert.equal(describirErrorDeApi(new ErrorApi('Sin conexion'), 'Fallo'), 'Fallo: Sin conexion');
 });
+
+test('describirErrorDeApi muestra los detalles que llegan como texto', () => {
+  const error = new ErrorApi('Validación fallida.', { estado: 400, detalles: ['descripcion es obligatoria.'] });
+  assert.equal(
+    describirErrorDeApi(error, 'No se pudo registrar el incidente'),
+    'No se pudo registrar el incidente: Validación fallida.\ndescripcion es obligatoria.',
+  );
+});

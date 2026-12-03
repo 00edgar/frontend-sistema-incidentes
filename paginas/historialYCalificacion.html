@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- Historial de asistencias de un incidente y calificacion de 1 a 5. | Responsable: Dev3 | Historia ClickUp: 3.2.1 | RF08 -->
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -11,10 +10,14 @@
   <header id="contenedorNavegacion"></header>
   <main class="contenedorPrincipal">
     <h1>Historial de asistencias</h1>
-    <section>
-      <div id="selectorIncidenteHistorial"></div>
-      <div id="contenedorHistorial"></div>
+    <section class="tarjeta">
+      <div class="campo">
+        <label for="campoIncidenteHistorial">Incidente</label>
+        <select id="campoIncidenteHistorial"><option value="">Seleccione un incidente</option></select>
+      </div>
+      <p id="mensajeHistorial" class="mensajeEstado" role="status" aria-live="polite"></p>
     </section>
+    <section id="contenedorHistorial" aria-live="polite"></section>
   </main>
   <script type="module" src="../js/paginas/paginaHistorialYCalificacion.js"></script>
 </body>

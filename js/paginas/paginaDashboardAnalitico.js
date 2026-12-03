@@ -6,7 +6,7 @@
 
 import { dibujarBarraNavegacion } from '../componentes/barraNavegacion.js';
 import { listarCategorias } from '../servicios/servicioCatalogos.js';
-import { obtenerIndicador } from '../servicios/servicioIndicadores.js';
+import { obtenerIndicadores } from '../servicios/servicioIndicadores.js';
 import {
   graficoTotalPorPeriodo,
   graficoPorCategoria,
@@ -78,26 +78,17 @@ async function cargarIndicadores() {
   mostrarEstado('Cargando datos...', 'cargando');
 
   const filtros = leerFiltros();
-  const filtrosTendencia = { ...filtros };
 
   try {
-    const [
+    const {
       total,
-      categorias,
+      porCategoria: categorias,
       tendencia,
-      tasa,
-      promedios,
-      recurrente,
-      prioridades
-    ] = await Promise.all([
-      obtenerIndicador('total-por-periodo', filtros),
-      obtenerIndicador('por-categoria', filtros),
-      obtenerIndicador('tendencia', filtrosTendencia),
-      obtenerIndicador('tasa-resolucion', filtros),
-      obtenerIndicador('tiempo-promedio-resolucion', filtros),
-      obtenerIndicador('categoria-mas-recurrente', filtros),
-      obtenerIndicador('por-prioridad', filtros)
-    ]);
+      tasaResolucion: tasa,
+      tiempoPromedio: promedios,
+      categoriaMasRecurrente: recurrente,
+      porPrioridad: prioridades
+    } = await obtenerIndicadores(filtros);
 
     graficoTotalPorPeriodo(null, total);
     graficoTasaResolucion(null, tasa);

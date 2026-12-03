@@ -94,3 +94,14 @@ test('si se agota el tiempo lanza un error de espera', async () => {
     return true;
   });
 });
+
+test('un error del backend con texto y detalles se conserva', async () => {
+  const cuerpo = { error: 'Validación fallida.', detalles: ['descripcion es obligatoria.', 'usuario_id debe ser un entero positivo.'] };
+  const { solicitarHttp } = crearSolicitudHttpFalsa(respuestaFalsa(400, cuerpo));
+  await assert.rejects(solicitar('POST', '/incidentes', {}, { solicitarHttp, urlBase: '' }), (error) => {
+    assert.equal(error.message, 'Validación fallida.');
+    assert.equal(error.estado, 400);
+    assert.deepEqual(error.detalles, cuerpo.detalles);
+    return true;
+  });
+});

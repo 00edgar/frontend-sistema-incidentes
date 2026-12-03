@@ -4,7 +4,7 @@ import { dibujarTablaIncidentes } from '../componentes/tablaIncidentes.js';
 import { conectarFormularioIncidente, mostrarMensajeFormulario, describirErrorDeApi } from '../componentes/formularioIncidente.js';
 import { conectarFiltrosIncidentes, leerFiltros, mostrarMensajeListado } from '../componentes/filtrosIncidentes.js';
 import { listarCategorias, listarUsuarios } from '../servicios/servicioCatalogos.js';
-import { listarIncidentes, registrarIncidente } from '../servicios/servicioIncidentes.js';
+import { actualizarEstadoIncidente, listarIncidentes, registrarIncidente } from '../servicios/servicioIncidentes.js';
 import { PRIORIDADES_INCIDENTE, ESTADOS_INCIDENTE } from '../utilidades/validadorIncidente.js';
 
 const nombresCategorias = new Map();
@@ -15,10 +15,21 @@ function opcionesDeTextos(textos) {
   return textos.map((texto) => ({ valor: texto, texto }));
 }
 
+async function cambiarEstado(incidente, nuevoEstado) {
+  try {
+    await actualizarEstadoIncidente(incidente.id, nuevoEstado);
+    await cargarListado();
+    mostrarMensajeListado(`Incidente ${incidente.id} actualizado a ${nuevoEstado}`, false);
+  } catch (error) {
+    mostrarMensajeListado(describirErrorDeApi(error, `No se pudo cambiar el estado del incidente ${incidente.id}`));
+    throw error;
+  }
+}
+
 async function cargarListado(filtros = leerFiltros()) {
   try {
     const incidentes = await listarIncidentes(filtros);
-    dibujarTablaIncidentes(contenedorTabla, incidentes, { nombresCategorias, nombresUsuarios });
+    dibujarTablaIncidentes(contenedorTabla, incidentes, { nombresCategorias, nombresUsuarios, alCambiarEstado: cambiarEstado });
     mostrarMensajeListado('');
   } catch (error) {
     contenedorTabla.replaceChildren();
