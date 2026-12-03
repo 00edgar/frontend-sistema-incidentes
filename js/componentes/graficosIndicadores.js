@@ -27,7 +27,8 @@ function crearGrafico(idLienzo, configuracion) {
 
 export function graficoTotalPorPeriodo(lienzo, datos) {
   const elemento = document.getElementById('indicadorTotalIncidentes');
-  if (elemento) elemento.textContent = String(datos?.totalIncidentes ?? 0);
+  const total = datos.reduce((suma, fila) => suma + Number(fila.total), 0);
+  if (elemento) elemento.textContent = String(total);
   return lienzo;
 }
 
@@ -36,9 +37,9 @@ export function graficoPorCategoria(lienzo, datos) {
   return crearGrafico(lienzo, {
     type: 'doughnut',
     data: {
-      labels: filas.map((fila) => fila.nombre),
+      labels: filas.map((fila) => fila.categoria),
       datasets: [{
-        data: filas.map((fila) => Number(fila.cantidad || 0)),
+        data: filas.map((fila) => Number(fila.total)),
         backgroundColor: ['#1f3a5f', '#4e79a7', '#59a14f', '#edc948', '#e15759', '#76b7b2', '#b07aa1']
       }]
     },
@@ -50,8 +51,7 @@ export function graficoPorCategoria(lienzo, datos) {
         tooltip: {
           callbacks: {
             label: (contexto) => {
-              const fila = filas[contexto.dataIndex];
-              return `${contexto.label}: ${contexto.parsed} (${Number(fila?.porcentaje || 0)}%)`;
+              return `${contexto.label}: ${contexto.parsed}`;
             }
           }
         }
@@ -60,18 +60,16 @@ export function graficoPorCategoria(lienzo, datos) {
   });
 }
 
-export function graficoTendencia(lienzo, datos, agrupacion = 'dia') {
+export function graficoTendencia(lienzo, datos) {
   const filas = Array.isArray(datos) ? datos : [];
-  const etiquetas = filas.map((fila) => agrupacion === 'semana'
-    ? formatearFecha(fila.inicioSemana)
-    : formatearFecha(fila.fecha));
+  const etiquetas = filas.map((fila) => formatearFecha(fila.periodo));
   return crearGrafico(lienzo, {
     type: 'line',
     data: {
       labels: etiquetas,
       datasets: [{
-        label: agrupacion === 'semana' ? 'Incidentes por semana' : 'Incidentes por dia',
-        data: filas.map((fila) => Number(fila.cantidad || 0)),
+        label: 'Incidentes por día',
+        data: filas.map((fila) => Number(fila.total)),
         borderColor: '#1f3a5f',
         backgroundColor: 'rgba(31, 58, 95, 0.15)',
         fill: true,
@@ -88,19 +86,18 @@ export function graficoTendencia(lienzo, datos, agrupacion = 'dia') {
 
 export function graficoTasaResolucion(lienzo, datos) {
   const elemento = document.getElementById('indicadorTasaResolucion');
-  if (elemento) elemento.textContent = `${Number(datos?.tasaResolucion || 0)}%`;
+  if (elemento) elemento.textContent = `${Number(datos?.tasa_porcentaje || 0)}%`;
   return lienzo;
 }
 
 export function graficoTiempoPromedio(lienzo, datos) {
-  const filas = Array.isArray(datos) ? datos : [];
   return crearGrafico(lienzo, {
     type: 'bar',
     data: {
-      labels: filas.map((fila) => fila.nombre),
+      labels: datos?.total_resueltos && datos.horas_promedio !== null ? ['Incidentes resueltos'] : [],
       datasets: [{
         label: 'Horas promedio',
-        data: filas.map((fila) => Number(fila.promedioHoras || 0)),
+        data: datos?.total_resueltos && datos.horas_promedio !== null ? [Number(datos.horas_promedio)] : [],
         backgroundColor: '#4e79a7'
       }]
     },
@@ -115,8 +112,8 @@ export function graficoTiempoPromedio(lienzo, datos) {
 export function graficoCategoriaMasRecurrente(lienzo, datos) {
   const elemento = document.getElementById('indicadorCategoriaRecurrente');
   if (elemento) {
-    elemento.textContent = datos?.nombre
-      ? `${datos.nombre} (${Number(datos.cantidad || 0)})`
+    elemento.textContent = datos?.categoria
+      ? `${datos.categoria} (${Number(datos.total)})`
       : 'Sin datos';
   }
   return lienzo;
@@ -130,7 +127,7 @@ export function graficoPorPrioridad(lienzo, datos) {
       labels: filas.map((fila) => fila.prioridad),
       datasets: [{
         label: 'Cantidad',
-        data: filas.map((fila) => Number(fila.cantidad || 0)),
+        data: filas.map((fila) => Number(fila.total)),
         backgroundColor: '#e15759'
       }]
     },
@@ -140,10 +137,7 @@ export function graficoPorPrioridad(lienzo, datos) {
       plugins: {
         tooltip: {
           callbacks: {
-            label: (contexto) => {
-              const fila = filas[contexto.dataIndex];
-              return `${contexto.dataset.label}: ${contexto.parsed.y} (${Number(fila?.porcentaje || 0)}%)`;
-            }
+            label: (contexto) => `${contexto.dataset.label}: ${contexto.parsed.y}`
           }
         }
       },
